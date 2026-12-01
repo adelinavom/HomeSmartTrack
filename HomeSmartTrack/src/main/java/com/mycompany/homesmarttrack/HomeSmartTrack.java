@@ -10,10 +10,16 @@ package com.mycompany.homesmarttrack;
  *finished --
  * @author Adelina-Section1
  */
+
+import appliances.ManageAppliances;
+
 public class HomeSmartTrack {
 
     public static void main(String[] args) {
-       MainMenu menu = new MainMenu();
+       
+       ManageAppliances manager = new ManageAppliances();
+       
+       MainMenu menu = new MainMenu(manager);
        menu.setVisible(true);
     }
 }

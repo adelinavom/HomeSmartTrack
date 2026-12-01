@@ -13,4 +13,5 @@ public interface SummaryDisplay { //creates interface
     String getSummary();//receive the info from all three sections
     
     //code is in each of our sections as we use different logic to display
+    
 }
