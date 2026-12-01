@@ -5,18 +5,31 @@
 package appliances;
 
 /**
- *
+ *adapted from W3SChools java array list, java methods, java for each loop, java polymorphism.
  * @author Adi
  */
+
+import java.io.IOException;
+import com.mycompany.homesmarttrack.MainMenu;
+import javax.swing.JOptionPane;
 public class SearchApplianceForm extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SearchApplianceForm.class.getName());
 
+    private ManageAppliances manager;
+    private String filePath = "appliances.dat";//week9 notes
     /**
      * Creates new form SearchApplianceForm
      */
-    public SearchApplianceForm() {
+    public SearchApplianceForm(ManageAppliances manager) {
         initComponents();
+        this.manager = manager;
+    }
+    
+    private String displayAppliance(Appliance appliance){
+        return "Appliance: "+ appliance.getApplianceName()+ "\nHours per day: " 
+                +appliance.getHoursDay()+ "\nDaily Energy: "
+                +appliance.calculateDailyEnergy() +"kWh\n";
     }
 
     /**
@@ -38,6 +51,8 @@ public class SearchApplianceForm extends javax.swing.JFrame {
         jTextArea1 = new javax.swing.JTextArea();
         jButton4 = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
+        jButton5 = new javax.swing.JButton();
+        jButton6 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -49,6 +64,7 @@ public class SearchApplianceForm extends javax.swing.JFrame {
         jTextField2.addActionListener(this::jTextField2ActionPerformed);
 
         jButton1.setText("View All");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
         jButton2.setText("Delete Appliance");
         jButton2.addActionListener(this::jButton2ActionPerformed);
@@ -56,6 +72,7 @@ public class SearchApplianceForm extends javax.swing.JFrame {
         jButton3.setText("Back to Main Menu");
         jButton3.addActionListener(this::jButton3ActionPerformed);
 
+        jTextArea1.setEditable(false);
         jTextArea1.setColumns(20);
         jTextArea1.setRows(5);
         jScrollPane1.setViewportView(jTextArea1);
@@ -65,37 +82,52 @@ public class SearchApplianceForm extends javax.swing.JFrame {
 
         jLabel3.setText("Results:");
 
+        jButton5.setText("Save Appliances");
+        jButton5.addActionListener(this::jButton5ActionPerformed);
+
+        jButton6.setText("Load Appliances");
+        jButton6.addActionListener(this::jButton6ActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jButton1)
+                        .addGap(83, 83, 83)
+                        .addComponent(jButton3)
+                        .addGap(104, 104, 104))
+                    .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(jButton1)
-                                .addGap(45, 45, 45)
-                                .addComponent(jButton2)
-                                .addGap(52, 52, 52)
-                                .addComponent(jButton3))
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(layout.createSequentialGroup()
-                                    .addComponent(jLabel2)
-                                    .addGap(48, 48, 48)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(jLabel2)
+                                .addGap(48, 48, 48)
+                                .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jButton4))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jButton5)
+                                .addGap(59, 59, 59)
+                                .addComponent(jButton6)
+                                .addGap(62, 62, 62)
+                                .addComponent(jButton2)))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addGap(84, 84, 84)
                         .addComponent(jLabel1))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(125, 125, 125)
-                        .addComponent(jButton4))
+                        .addContainerGap()
+                        .addComponent(jLabel3))
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(jLabel3)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 489, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(20, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -104,18 +136,21 @@ public class SearchApplianceForm extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton4))
                 .addGap(18, 18, 18)
-                .addComponent(jButton4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
                 .addComponent(jLabel3)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(40, 40, 40)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2)
-                    .addComponent(jButton3))
+                    .addComponent(jButton5)
+                    .addComponent(jButton6)
+                    .addComponent(jButton2))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 41, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton3)
+                    .addComponent(jButton1))
                 .addGap(39, 39, 39))
         );
 
@@ -128,48 +163,126 @@ public class SearchApplianceForm extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
+        //delete appliance button
+        
+        String name = jTextField2.getText().trim();
+        
+        if(name.isEmpty()){
+            
+            JOptionPane.showMessageDialog(this, "Please enter an appliance name.");
+        }else {
+            boolean deleted = manager.deleteAppliance(name);
+            
+            if (deleted){
+                jTextArea1.setText("Appliance deleted successfully.");
+                jTextField2.setText("");
+            }else {
+                jTextArea1.setText("Appliance not found");
+            }
+        }
+        
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        new com.mycompany.homesmarttrack.MainMenu().setVisible(true);
+        MainMenu menu = new MainMenu(manager);
+        menu.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         // TODO add your handling code here:
+        
+        String name = jTextField2.getText().trim();
+        
+        if (name.isEmpty()){
+            
+            JOptionPane.showMessageDialog(this, "Please enter an appliance name.");
+            
+        }else {
+            
+            Appliance appliance = manager.searchAppliance(name);
+            
+            if (appliance != null){
+                jTextArea1.setText(displayAppliance(appliance));
+            }
+        }
+        
     }//GEN-LAST:event_jButton4ActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        //view all button 
+        jTextArea1.setText("");
+        
+        if (manager.getAllAppliances().isEmpty()){
+            jTextArea1.setText("No Appliances have been added.");
+            
+        }else {
+            
+            for (Appliance appliance : manager.getAllAppliances()){
+                jTextArea1.append(displayAppliance(appliance));
+                jTextArea1.append("-----------------------\n");
+                
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            
+            jTextArea1.append("Total Daily Energy: "+ manager.calculateTotalDailyEnergy() + " kWh");
         }
-        //</editor-fold>
+        
+    }//GEN-LAST:event_jButton1ActionPerformed
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new SearchApplianceForm().setVisible(true));
-    }
+    private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
+        // TODO add your handling code here:
+        
+        try {
+            
+            manager.loadFromFile(filePath);
+            
+            jTextArea1.setText("");
+            
+            for (Appliance appliance : manager.getAllAppliances()) {
+                
+                jTextArea1.append(displayAppliance(appliance));
+                jTextArea1.append("-----------------------\n");
+            }
+            
+            jTextArea1.append("Total Daily Energy: "+ manager.calculateTotalDailyEnergy() + " kWh");
+            
+            JOptionPane.showMessageDialog(this,"Appliance loaded successfully.");
+            
+        }catch (IOException e){
+            
+            JOptionPane.showMessageDialog(this,"Error saving appliances" + e.getMessage());
+        }catch (ClassNotFoundException e){
+            JOptionPane.showMessageDialog(this,"Unable to read appliances" + e.getMessage());
+        }
+        
+    }//GEN-LAST:event_jButton6ActionPerformed
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+        // TODO add your handling code here:
+        
+        try {
+            
+            manager.saveToFile(filePath);
+            
+            JOptionPane.showMessageDialog(this,"Appliance saved successfully.");
+            
+        }catch (IOException e){
+            
+            JOptionPane.showMessageDialog(this,"Error saving appliances" + e.getMessage());
+        }
+        
+    }//GEN-LAST:event_jButton5ActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
+    private javax.swing.JButton jButton6;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
