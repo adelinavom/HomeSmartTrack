@@ -12,9 +12,18 @@ public class ViewCostsForm extends javax.swing.JFrame {
     /**
      * Creates new form ViewCostsForm
      */
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
+
     public ViewCostsForm() {
         initComponents();
     }
+
+    // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
+    public ViewCostsForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
+        this();
+        this.mainMenu = mainMenu;
+    }
+
 
     // shows a message for buttons that don't work yet
     private void showComingSoon(String feature) {
@@ -105,7 +114,7 @@ public class ViewCostsForm extends javax.swing.JFrame {
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         // go back to my menu
-        CostMenuForm form = new CostMenuForm();
+        CostMenuForm form = new CostMenuForm(mainMenu);
         form.setLocationRelativeTo(this);
         form.setVisible(true);
         this.dispose();

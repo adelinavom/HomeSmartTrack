@@ -14,9 +14,18 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
     /**
      * Creates new form CostMenuForm
      */
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
+
     public CostMenuForm() {
         initComponents();
     }
+
+    // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
+    public CostMenuForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
+        this();
+        this.mainMenu = mainMenu;
+    }
+
 
     // placeholder until the cost records are added in checkpoint 3
     @Override
@@ -82,7 +91,7 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
 
     private void addButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
         // open the add cost form
-        AddCostForm form = new AddCostForm();
+        AddCostForm form = new AddCostForm(mainMenu);
         form.setLocationRelativeTo(this);
         form.setVisible(true);
         this.dispose();
@@ -90,7 +99,7 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
 
     private void viewButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewButtonActionPerformed
         // open the table of records
-        ViewCostsForm form = new ViewCostsForm();
+        ViewCostsForm form = new ViewCostsForm(mainMenu);
         form.setLocationRelativeTo(this);
         form.setVisible(true);
         this.dispose();
@@ -98,18 +107,17 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
 
     private void searchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchButtonActionPerformed
         // open the search / delete form
-        SearchDeleteCostForm form = new SearchDeleteCostForm();
+        SearchDeleteCostForm form = new SearchDeleteCostForm(mainMenu);
         form.setLocationRelativeTo(this);
         form.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_searchButtonActionPerformed
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
-        // go back to the main menu
-        com.mycompany.homesmarttrack.MainMenu form = new com.mycompany.homesmarttrack.MainMenu();
-        form.setLocationRelativeTo(this);
-        form.setVisible(true);
-        this.dispose();
+        if (mainMenu != null) {
+            mainMenu.setVisible(true);
+        }
+        dispose();
     }//GEN-LAST:event_backButtonActionPerformed
 
     public static void main(String args[]) {

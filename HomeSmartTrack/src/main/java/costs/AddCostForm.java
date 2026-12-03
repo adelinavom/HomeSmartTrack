@@ -12,9 +12,18 @@ public class AddCostForm extends javax.swing.JFrame {
     /**
      * Creates new form AddCostForm
      */
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
+
     public AddCostForm() {
         initComponents();
     }
+
+    // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
+    public AddCostForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
+        this();
+        this.mainMenu = mainMenu;
+    }
+
 
     // clears all the boxes
     private void clearForm() {
@@ -250,7 +259,7 @@ public class AddCostForm extends javax.swing.JFrame {
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         // go back to my menu
-        CostMenuForm form = new CostMenuForm();
+        CostMenuForm form = new CostMenuForm(mainMenu);
         form.setLocationRelativeTo(this);
         form.setVisible(true);
         this.dispose();

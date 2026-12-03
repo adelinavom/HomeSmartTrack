@@ -12,12 +12,16 @@ package com.mycompany.homesmarttrack;
 import appliances.ManageAppliances;
 import appliances.AddApplianceForm;
 import appliances.SearchApplianceForm;
+import savings.SavingPlanManager;
+import savings.SavingsMenuForm;
+import javax.swing.JOptionPane;
 
 public class MainMenu extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainMenu.class.getName());
 
     private ManageAppliances manager;
+    private SavingPlanManager savingManager;
     
     /**
      * Creates new form MainMenu
@@ -27,9 +31,34 @@ public class MainMenu extends javax.swing.JFrame {
         this.manager = manager;
         
         applianceSummaryLbl.setText(manager.getSummary());
+
+        // Kyrylo Horiachyi: connect the completed saving planner.
+        savingManager = new SavingPlanManager();
+        refreshSavingSummary();
+        jButton4.addActionListener(event -> openSavingPlanner());
+        if (savingManager.getLoadError() != null) {
+            JOptionPane.showMessageDialog(this, savingManager.getLoadError(),
+                    "Cannot load saving plans", JOptionPane.ERROR_MESSAGE);
+        }
+        pack();
         
     }
     
+
+    // Kyrylo Horiachyi: update the summary without creating a hidden form.
+    public void refreshSavingSummary() {
+        jLabel5.setText("<html>Saving Plans Summary<br>"
+                + savingManager.getSummary().replace(" | ", "<br>")
+                + "</html>");
+        pack();
+    }
+
+    private void openSavingPlanner() {
+        SavingsMenuForm form = new SavingsMenuForm(savingManager, this);
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        setVisible(false);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
