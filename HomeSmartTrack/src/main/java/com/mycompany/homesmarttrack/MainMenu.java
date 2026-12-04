@@ -35,6 +35,7 @@ public class MainMenu extends javax.swing.JFrame {
         // Kyrylo Horiachyi: connect the completed saving planner.
         savingManager = new SavingPlanManager();
         refreshSavingSummary();
+        refreshCostSummary();
         jButton4.addActionListener(event -> openSavingPlanner());
         if (savingManager.getLoadError() != null) {
             JOptionPane.showMessageDialog(this, savingManager.getLoadError(),
@@ -50,6 +51,14 @@ public class MainMenu extends javax.swing.JFrame {
         jLabel5.setText("<html>Saving Plans Summary<br>"
                 + savingManager.getSummary().replace(" | ", "<br>")
                 + "</html>");
+        pack();
+    }
+
+    // Samuel Sharpe: shows the cost summary from my section
+    public void refreshCostSummary() {
+        costs.CostMenuForm costMenu = new costs.CostMenuForm();
+        jLabel4.setText("<html>Cost Summary<br>" + costMenu.getSummary() + "</html>");
+        costMenu.dispose();
         pack();
     }
 
@@ -216,7 +225,11 @@ public class MainMenu extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
+        // open the Electricity Cost Calculator
+        costs.CostMenuForm form = new costs.CostMenuForm(this);
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        setVisible(false);
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
