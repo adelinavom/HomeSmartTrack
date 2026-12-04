@@ -80,6 +80,6 @@ public class CostManager implements SummaryDisplay {
 
     @Override
     public String getSummary() {
-        return records.size() + " cost records, total €" + String.format("%.2f", getTotalCost());
+       return "Total Cost Records: " + records.size() + " | Total Cost: €" + String.format("%.2f", getTotalCost());
     }
 }
