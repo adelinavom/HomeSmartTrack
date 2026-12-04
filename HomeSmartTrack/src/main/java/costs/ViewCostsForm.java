@@ -1,5 +1,8 @@
 package costs;
 
+import java.io.IOException;
+import javax.swing.JOptionPane;
+
 /**
  * Shows all the saved cost records in a table.
  *
@@ -9,14 +12,17 @@ public class ViewCostsForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ViewCostsForm.class.getName());
 
+    private CostManager manager = new CostManager();
+
     /**
      * Creates new form ViewCostsForm
      */
-    private com.mycompany.homesmarttrack.MainMenu mainMenu;
-
     public ViewCostsForm() {
         initComponents();
+        loadTable();
     }
+
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
 
     // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
     public ViewCostsForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
@@ -24,10 +30,33 @@ public class ViewCostsForm extends javax.swing.JFrame {
         this.mainMenu = mainMenu;
     }
 
+    // one row in the table for each saved record
+    private void loadTable() {
+        try {
+            manager.loadFromFile(CostManager.FILE_NAME);
+        } catch (IOException | ClassNotFoundException e) {
+            JOptionPane.showMessageDialog(this, "Could not load cost records: " + e.getMessage());
+        }
 
-    // shows a message for buttons that don't work yet
-    private void showComingSoon(String feature) {
-        javax.swing.JOptionPane.showMessageDialog(this, feature + " will be added in Checkpoint 3.");
+        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) costsTable.getModel();
+        model.setRowCount(0);
+
+        for (CostRecord record : manager.getAllRecords()) {
+            model.addRow(new Object[]{
+                record.getRecordId(),
+                record.getType(),
+                record.getDate(),
+                record.getKWhUsed(),
+                String.format("%.2f", record.getRatePerKWh()),
+                String.format("%.2f", record.calculateCost())
+            });
+        }
+
+        if (manager.getAllRecords().isEmpty()) {
+            emptyLabel.setText("No cost records yet.");
+        } else {
+            emptyLabel.setText(manager.getSummary());
+        }
     }
 
     /**
@@ -108,8 +137,7 @@ public class ViewCostsForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
-        // TODO: load the saved records (checkpoint 3)
-        showComingSoon("Refresh");
+        loadTable();
     }//GEN-LAST:event_refreshButtonActionPerformed
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed

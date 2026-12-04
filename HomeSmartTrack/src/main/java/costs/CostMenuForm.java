@@ -14,11 +14,11 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
     /**
      * Creates new form CostMenuForm
      */
-    private com.mycompany.homesmarttrack.MainMenu mainMenu;
-
     public CostMenuForm() {
         initComponents();
     }
+
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
 
     // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
     public CostMenuForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
@@ -26,11 +26,16 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
         this.mainMenu = mainMenu;
     }
 
-
-    // placeholder until the cost records are added in checkpoint 3
+    // e.g. "3 cost records, total €45.50"
     @Override
     public String getSummary() {
-        return "Electricity cost summary not available yet";
+        CostManager manager = new CostManager();
+        try {
+            manager.loadFromFile(CostManager.FILE_NAME);
+        } catch (java.io.IOException | ClassNotFoundException e) {
+            return "Could not load cost records";
+        }
+        return manager.getSummary();
     }
 
     /**
@@ -114,7 +119,9 @@ public class CostMenuForm extends javax.swing.JFrame implements SummaryDisplay {
     }//GEN-LAST:event_searchButtonActionPerformed
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
+        // go back to the main menu
         if (mainMenu != null) {
+            mainMenu.refreshCostSummary();
             mainMenu.setVisible(true);
         }
         dispose();

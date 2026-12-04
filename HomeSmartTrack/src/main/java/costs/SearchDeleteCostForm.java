@@ -1,5 +1,8 @@
 package costs;
 
+import java.io.IOException;
+import javax.swing.JOptionPane;
+
 /**
  * Form for searching for a cost record by its ID and deleting it.
  *
@@ -9,25 +12,26 @@ public class SearchDeleteCostForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SearchDeleteCostForm.class.getName());
 
+    private CostManager manager = new CostManager();
+
     /**
      * Creates new form SearchDeleteCostForm
      */
-    private com.mycompany.homesmarttrack.MainMenu mainMenu;
-
     public SearchDeleteCostForm() {
         initComponents();
+        try {
+            manager.loadFromFile(CostManager.FILE_NAME);
+        } catch (IOException | ClassNotFoundException e) {
+            JOptionPane.showMessageDialog(this, "Could not load cost records: " + e.getMessage());
+        }
     }
+
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
 
     // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
     public SearchDeleteCostForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
         this();
         this.mainMenu = mainMenu;
-    }
-
-
-    // shows a message for buttons that don't work yet
-    private void showComingSoon(String feature) {
-        javax.swing.JOptionPane.showMessageDialog(this, feature + " will be added in Checkpoint 3.");
     }
 
     /**
@@ -117,13 +121,41 @@ public class SearchDeleteCostForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void searchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchButtonActionPerformed
-        // TODO: find the record (checkpoint 3)
-        showComingSoon("Search");
+        String id = recordIdField.getText().trim();
+        if (id.isEmpty()) {
+            resultArea.setText("Please type a Record ID first.");
+            return;
+        }
+
+        CostRecord record = manager.searchRecord(id);
+        if (record == null) {
+            resultArea.setText("No record found with ID " + id + ".");
+        } else {
+            // runs the DailyCost or MonthlyCost version
+            resultArea.setText("Record ID: " + record.getRecordId()
+                    + "\nType: " + record.getType()
+                    + "\n\n" + record.getCostSummary());
+        }
     }//GEN-LAST:event_searchButtonActionPerformed
 
     private void deleteButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteButtonActionPerformed
-        // TODO: delete the record (checkpoint 3)
-        showComingSoon("Delete");
+        String id = recordIdField.getText().trim();
+        if (manager.searchRecord(id) == null) {
+            resultArea.setText("No record found with ID " + id + ".");
+            return;
+        }
+
+        int answer = javax.swing.JOptionPane.showConfirmDialog(this, "Delete record " + id + "?", "Delete", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (answer == javax.swing.JOptionPane.YES_OPTION) {
+            manager.deleteRecord(id);
+            try {
+                manager.saveToFile(CostManager.FILE_NAME);
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "Could not save the change: " + e.getMessage());
+                return;
+            }
+            resultArea.setText("Record " + id + " was deleted.");
+        }
     }//GEN-LAST:event_deleteButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed

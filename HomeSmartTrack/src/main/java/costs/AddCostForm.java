@@ -1,5 +1,8 @@
 package costs;
 
+import java.io.IOException;
+import javax.swing.JOptionPane;
+
 /**
  * Form for adding a new daily or monthly cost record.
  *
@@ -9,14 +12,21 @@ public class AddCostForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddCostForm.class.getName());
 
+    private CostManager manager = new CostManager();
+
     /**
      * Creates new form AddCostForm
      */
-    private com.mycompany.homesmarttrack.MainMenu mainMenu;
-
     public AddCostForm() {
         initComponents();
+        try {
+            manager.loadFromFile(CostManager.FILE_NAME);
+        } catch (IOException | ClassNotFoundException e) {
+            JOptionPane.showMessageDialog(this, "Could not load cost records: " + e.getMessage());
+        }
     }
+
+    private com.mycompany.homesmarttrack.MainMenu mainMenu;
 
     // Kyrylo Horiachyi: navigation integration with Student 1's main menu.
     public AddCostForm(com.mycompany.homesmarttrack.MainMenu mainMenu) {
@@ -24,6 +34,50 @@ public class AddCostForm extends javax.swing.JFrame {
         this.mainMenu = mainMenu;
     }
 
+    // makes a record from the boxes, or returns null if something is wrong
+    private CostRecord makeRecord() {
+        String id = recordIdField.getText().trim();
+        String date = dateField.getText().trim();
+        String kWhText = kWhField.getText().trim();
+        String rateText = rateField.getText().trim();
+
+        if (id.isEmpty() || date.isEmpty() || kWhText.isEmpty() || rateText.isEmpty()) {
+            showError("Please fill in all the boxes.");
+            return null;
+        }
+        if (id.contains(",")) {
+            showError("Record ID can't have a comma in it.");
+            return null;
+        }
+        if (date.length() != 10 || date.charAt(2) != '/' || date.charAt(5) != '/') {
+            showError("Date must be in the format dd/mm/yyyy.");
+            return null;
+        }
+
+        double kWh;
+        double rate;
+        try {
+            kWh = Double.parseDouble(kWhText);
+            rate = Double.parseDouble(rateText);
+        } catch (NumberFormatException e) {
+            showError("kWh and price must be numbers, e.g. 12.5 and 0.35");
+            return null;
+        }
+        if (kWh < 0 || rate < 0) {
+            showError("kWh and price can't be negative.");
+            return null;
+        }
+
+        if (dailyRadio.isSelected()) {
+            return new DailyCost(id, date, kWh, rate);
+        } else {
+            return new MonthlyCost(id, date, kWh, rate);
+        }
+    }
+
+    private void showError(String message) {
+        javax.swing.JOptionPane.showMessageDialog(this, message, "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+    }
 
     // clears all the boxes
     private void clearForm() {
@@ -33,11 +87,6 @@ public class AddCostForm extends javax.swing.JFrame {
         rateField.setText("");
         dailyRadio.setSelected(true);
         costResultLabel.setText("€0.00");
-    }
-
-    // shows a message for buttons that don't work yet
-    private void showComingSoon(String feature) {
-        javax.swing.JOptionPane.showMessageDialog(this, feature + " will be added in Checkpoint 3.");
     }
 
     /**
@@ -244,13 +293,30 @@ public class AddCostForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void calculateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_calculateButtonActionPerformed
-        // TODO: work out the cost (checkpoint 3)
-        showComingSoon("Calculate");
+        CostRecord record = makeRecord();
+        if (record != null) {
+            costResultLabel.setText("€" + String.format("%.2f", record.calculateCost()));
+        }
     }//GEN-LAST:event_calculateButtonActionPerformed
 
     private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
-        // TODO: save the record (checkpoint 3)
-        showComingSoon("Save");
+        CostRecord record = makeRecord();
+        if (record == null) {
+            return;
+        }
+        if (manager.searchRecord(record.getRecordId()) != null) {
+            showError("A record with ID " + record.getRecordId() + " already exists.");
+            return;
+        }
+        manager.addRecord(record);
+        try {
+            manager.saveToFile(CostManager.FILE_NAME);
+        } catch (IOException e) {
+            showError("Could not save the record: " + e.getMessage());
+            return;
+        }
+        javax.swing.JOptionPane.showMessageDialog(this, "Saved!\n" + record.getCostSummary());
+        clearForm();
     }//GEN-LAST:event_saveButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
